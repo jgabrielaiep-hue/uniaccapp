@@ -63,6 +63,52 @@
 
   <!-- CONTENIDO -->
   <ng-template #loaded>
+
+    <!-- CLIMA (API + Geolocalización + Fallback Santiago) -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Clima actual</ion-card-title>
+        <ion-card-subtitle>{{ locationLabel }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-text *ngIf="loadingWeather">Cargando clima...</ion-text>
+        <ion-text color="danger" *ngIf="errorWeather">{{ errorWeather }}</ion-text>
+
+        <!-- Botón para mostrar/ocultar RAW -->
+        <ion-button size="small" fill="clear" (click)="toggleRaw()">
+          {{ showRaw ? 'Ocultar RAW' : 'Ver RAW' }}
+        </ion-button>
+
+        <!-- Paso 7: RAW (con scroll para no romper la UI) -->
+        <div *ngIf="showRaw && weatherRaw">
+          <h3>RAW (tal como viene)</h3>
+          <pre style="white-space: pre-wrap; max-height: 220px; overflow: auto;">
+{{ weatherRaw | json }}
+          </pre>
+        </div>
+
+        <!-- Paso 8: Estructurado -->
+        <div *ngIf="weatherVM">
+          <h3>Estructurado</h3>
+          <ion-item lines="none">
+            <ion-avatar slot="start">
+              <img [src]="weatherVM.iconUrl" alt="Icono clima" />
+            </ion-avatar>
+            <ion-label>
+              <h2>{{ weatherVM.tempC }} °C · {{ weatherVM.main }}</h2>
+              <p>{{ weatherVM.description }}</p>
+              <p>Viento: {{ weatherVM.windSpeed }} m/s · Humedad: {{ weatherVM.humidity }}%</p>
+            </ion-label>
+          </ion-item>
+        </div>
+
+        <ion-button expand="block" (click)="loadWeatherWithGeoFallback()">
+          Actualizar clima
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
     <div class="section-title">
       <div class="left">
         <h2>Resultados</h2>
@@ -134,7 +180,7 @@
           <div class="actions">
             <ion-button expand="block" (click)="openProvider(p)">
               Ver detalle
-              <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+              <ion-icon name="chevron-forward" slot="end"></ion-icon>
             </ion-button>
 
             <ion-button expand="block" fill="outline" (click)="bookNow(p)">
